@@ -6,8 +6,10 @@
 
 ## 安装和试用
 
-1. 从源码安装时，在仓库根目录使用 Node.js 24 执行 `npm install`，再执行 `npm test`。测试会先构建 `extension/lib/`。只构建可执行 `npm run build`。已有构建包时直接解压，无需安装 Node.js 或启动后台代理。
-2. 打开 Edge 或 Chrome 的扩展管理页，开启开发人员模式，选择“加载解压缩的扩展”，选中 `extension/`。更新时在同一路径重建并重新加载。换路径安装通常会分配新 ID，旧版密文不会自动迁移。
+**[下载最新版扩展](https://github.com/LilyBlack0321/infinite-reader-legado/releases/latest)**，选择附件中的 `infinite-reader-legado-版本号.zip`，解压后直接从第 2 步开始。GitHub 自动生成的 Source code 压缩包需要第 1 步编译。
+
+1. 从源码安装时，在仓库根目录使用 Node.js 24 执行 `npm ci`，再执行 `npm test`。测试会先构建 `extension/lib/`。可用 `npm run package` 在 `dist/` 生成 ZIP 和 SHA-256 校验文件。
+2. 打开 Edge 或 Chrome 的扩展管理页，开启开发人员模式，选择“加载解压缩的扩展”，选中直接包含 `manifest.json` 的目录。源码构建时为 `extension/`。更新时沿用同一路径，重新加载即可。换路径安装通常会分配新 ID，旧版密文不会自动迁移。
 3. 单击扩展图标。在可信局域网中填写手机 Web 服务地址，或配置 HTTPS WebDAV 服务器和子文件夹。扩展会追加 `bookProgress/`。不需要同步手机书架时可以仅启用 WebDAV。
 4. 手机验证默认先发一次无凭据的书架请求，识别不了时请手动选择。WebDAV 使用独立应用密码。
 5. 选择保存方式，点击授权并确认所申请的主机。个人电脑可选“记住此设备”。如果已经连接或用口令解锁，点击“记住当前连接”即可切换，无需重填账号和应用密码。
@@ -50,7 +52,7 @@
 
 This community extension requires a local build of [Infinite Reader](https://github.com/dracohu2025-cloud/infinite-reader) with **Extensions → Link Legado** for full integration. This repository contains the extension only. The hosted reader cannot call it. You can query WebDAV progress directly in the extension settings.
 
-Use Node.js 24, `npm install` and `npm test` to build and test from source. Load the unpacked `extension/` directory in desktop Chrome or Edge. Configure the phone service or HTTPS WebDAV in the extension. Use an app password. Session-only storage is the default. You can also encrypt settings with a separate local passphrase.
+Download the compiled ZIP from [Releases](https://github.com/LilyBlack0321/infinite-reader-legado/releases/latest) or use Node.js 24, `npm ci` and `npm test` to build from source. Load the folder containing `manifest.json` in desktop Chrome or Edge. Configure the phone service or HTTPS WebDAV in the extension. Use an app password. Session-only storage is the default. You can also encrypt settings with a separate local passphrase.
 
 On a private computer, choose **Remember this device** or click **Remember current connection** after connecting or unlocking. This replaces passphrase protection. A non-exportable AES-GCM key in the extension's IndexedDB opens the encrypted settings on first use after restart. Anyone with access to this browser profile can sync. Idle locking is disabled for this mode. **Lock now** pauses automatic access until you click **Resume connection**, even across restarts. **Forget and delete local settings** removes the local connection and key without changing remote data.
 
