@@ -49,6 +49,12 @@ details{border-top:1px solid var(--line);padding-top:14px}summary{color:var(--ac
 #how,#scope,#lookupHint,#remove p{font-size:14px}
 #scope,#target,#how{overflow-wrap:anywhere}
 #active{margin-top:16px}
+#bridge .pair{align-items:end}
+#bridge .pair label{flex:1;min-width:min(100%,276px)}
+#bridge .pair button,#bridge .pair a{min-width:150px;padding:9px 12px}
+#bridge .pair a{background:transparent;color:var(--accent)}
+#bridge .pair a:hover{background:var(--soft)}
+#extensionId{font-family:ui-monospace,Consolas,monospace}
 #compatibilityBox{white-space:normal}
 #compatibilityHint{display:block;margin:4px 0 0 30px}
 #setup{margin-top:16px}

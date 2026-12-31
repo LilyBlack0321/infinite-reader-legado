@@ -169,7 +169,14 @@ const en:Record<string,string>={
   "重新配置": "Reconfigure",
   "打开本地书架 ↗": "Open local bookshelf ↗",
   "连接本地阅读器": "Connect the local reader",
-  "在本地书架的「扩展」中开启「联动阅读 3.0」，填入下方扩展 ID。仅授权可信的本地阅读器占用此端口。": "Enable Link Legado under Extensions on the local shelf and enter this extension ID. Only run a trusted reader on this port.",
+  "选择你平时使用的本地书架，复制扩展 ID，在书架的「扩展 → 联动阅读 3.0」中配对。": "Choose your usual local shelf, copy the extension ID and pair it under Extensions → Link Legado on the shelf.",
+  "允许连接的书架": "Authorized shelf",
+  "仅允许选中的地址。两个地址的书籍和进度分开保存，切换不会迁移书架。请确认此端口由可信的阅读器使用。": "Only the selected address can connect. Each address stores its own books and progress. Switching does not move your library. Only run a trusted reader on this port.",
+  "复制 ID": "Copy ID",
+  "已复制": "Copied",
+  "请手动复制": "Copy manually",
+  "请在扩展设置中选择与当前书架一致的地址。": "Select this shelf address in the extension settings.",
+  "已切换允许连接的书架，请在相应书架上检查连接。": "Authorized shelf changed. Check the connection on that shelf.",
   "扩展 ID": "Extension ID",
   "允许本地书架写回手机和网盘进度": "Allow the local shelf to write progress to your phone and WebDAV",
   "查询网盘进度": "WebDAV progress",
@@ -212,7 +219,7 @@ const en:Record<string,string>={
   "删除已保存的连接和设备密钥，并断开当前连接。手机和网盘数据不受影响。": "Remove the saved connection and device key, then disconnect. Your phone and WebDAV data stay intact.",
   "我了解需要重新配置连接": "I understand I will need to reconnect",
   "删除本机配置": "Delete local settings",
-  "Infinite Reader · 0.5.0　/　仅在扩展设置页输入授权信息。": "Infinite Reader · 0.5.0　/　Enter credentials only on the extension settings page."
+  "仅在扩展设置页输入授权信息。": "Enter credentials only on the extension settings page."
 }
 export function translate(text:string, lang=chrome.i18n.getUILanguage()) {
   const key=text.trim()

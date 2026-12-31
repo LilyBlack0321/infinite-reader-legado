@@ -2,6 +2,7 @@
 declare namespace chrome {
   namespace runtime {
     const id: string
+    function getManifest(): {version:string}
     interface Sender { url?: string; origin?: string; frameId?: number; id?: string }
     type Listener = (input: unknown, sender: Sender, reply: (value: unknown) => void) => boolean
     const onMessageExternal: { addListener(listener: Listener): void }

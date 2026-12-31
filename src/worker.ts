@@ -1,7 +1,7 @@
 import { Problem, check, trusted, safeError, chapter, catalog, identity, isTxt, progress,
   type Identity, type Entry, type Point } from './model.js'
 import { phoneGet, readDav, saveDav, savePhone, Offline } from './transport.js'
-import { automaticSession, pauseDevice, permitted, type State } from './connection.js'
+import { automaticSession, pauseDevice, permitted, selectedReader, type State } from './connection.js'
 import { translate } from './language.js'
 
 type Link = Identity & {key?:string}
@@ -141,17 +141,23 @@ const schema:Record<string,string[]>={
   getStatus:[],listPhoneBooks:[],getChapters:['key'],getChapter:['key','index'],
   readProgress:['book','source'],writeProgress:['book','source','expected','value']
 }
-async function handle(msg:any,internal:boolean) {
+async function handle(msg:any,origin?:string) {
+  const internal=origin===undefined
   check(msg && typeof msg.action==='string' && msg.v===1,'不支持的协议版本。')
   const fields=schema[msg.action]
   check(internal ? ['getStatus','lookup'].includes(msg.action) :
     Array.isArray(fields) && Object.keys(msg).every(k=>['v','action','lang',...fields].includes(k)),
     '不支持的操作或参数。')
-  const cfg=await state(msg.action!=='getStatus',!internal,msg.action==='writeProgress')
+  const cfg=await mutex(async()=>{
+    // Check the selected origin before resuming a saved connection.
+    if(!internal) check(origin===await selectedReader(),'请在扩展设置中选择与当前书架一致的地址。')
+    return readState(msg.action!=='getStatus',!internal,msg.action==='writeProgress')
+  })
   let result
   switch(msg.action) {
     case 'getStatus': {
-      const status={version:1,phone:!!cfg.phone,dav:!!cfg.dav,writable:cfg.writable}
+      const status={version:1,extensionVersion:chrome.runtime.getManifest().version,
+        phone:!!cfg.phone,dav:!!cfg.dav,writable:cfg.writable}
       return internal?{...status,generation:cfg.generation,directory:cfg.dav?.root,base:cfg.dav?.base,
         readerAccess:cfg.readerAccess,davCompatibility:cfg.davCompatibility,
         fromVault:cfg.fromVault,device:!!cfg.device,minutes:cfg.minutes}:status
@@ -183,7 +189,7 @@ function listener(external:boolean):chrome.runtime.Listener {
       error('此页面未获授权。')
       return false
     }
-    handle(msg,!external).then(data=>reply({ok:true,data}),e=>error(safeError(e)))
+    handle(msg,external?sender.origin:undefined).then(data=>reply({ok:true,data}),e=>error(safeError(e)))
     return true
   }
 }

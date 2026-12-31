@@ -1,4 +1,6 @@
 export const page = 'http://127.0.0.1:5173'
+export const localPage = 'http://localhost:5173'
+export const readerOrigin = (choice:unknown) => choice===localPage ? localPage : page
 export type Identity = {name: string; author: string}
 export type Point = Identity & {
   durChapterIndex: number; durChapterTitle: string | null; durChapterPos: number; durChapterTime: number
@@ -12,8 +14,8 @@ export function safeError(e: unknown) {
   return e instanceof Problem ? e.message : '操作未完成，请检查连接、授权和扩展版本。'
 }
 export function trusted(sender: {url?: string; origin?: string; frameId?: number; id?: string}) {
-  return !sender.id && sender.frameId === 0 && sender.origin === page &&
-    typeof sender.url === 'string' && sender.url.startsWith(page + '/') &&
+  return !sender.id && sender.frameId === 0 && sender.origin === readerOrigin(sender.origin) &&
+    typeof sender.url === 'string' && sender.url.startsWith(sender.origin + '/') &&
     /^\/(?:shelf|book\/bk_txt_[\w-]+)\/?$/.test(new URL(sender.url).pathname)
 }
 function hasControl(value:string) {

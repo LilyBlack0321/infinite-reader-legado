@@ -1,4 +1,4 @@
-import {permission} from './model.js'
+import {permission,readerOrigin} from './model.js'
 import {origins,type Settings} from './transport.js'
 import {deviceId,restoreDevice} from './vault.js'
 
@@ -9,6 +9,7 @@ export const hosts=(cfg:Settings)=>[...new Set(origins(cfg).map(permission))]
 export const permitted=(cfg:Settings)=>chrome.permissions.contains({origins:hosts(cfg)})
 export const defaults=(cfg:Settings):Access=>({readerAccess:true,writable:true,davCompatibility:!!cfg.dav})
 export const saved=async()=>(await chrome.storage.local.get('vault')).vault
+export const selectedReader=async()=>readerOrigin((await chrome.storage.local.get('readerOrigin')).readerOrigin)
 export function accessFor(session:Record<string,unknown>):Access {
   return {
     readerAccess:session.readerAccess===true,

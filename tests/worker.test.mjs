@@ -5,7 +5,7 @@ import { page } from '../extension/lib/model.js'
 
 test('session scope, LAN preference, DAV fallback, race checks and idle deadline', async t => {
   let external, alarm, put=0, post=0, reads=0, offline=false, uncertain=false, granted=true
-  let data={}
+  let data={},readerOrigin
   const session={
     get:async k=>Object.fromEntries([k].flat().map(key=>[key,data[key]])),
     set:async v=>Object.assign(data,v), clear:async()=>{data={}}
@@ -15,8 +15,8 @@ test('session scope, LAN preference, DAV fallback, race checks and idle deadline
   let saved=dav
   let strong=true, revokeDuringRead=false, badReadback=false
   globalThis.chrome={
-    runtime:{getURL:v=>v,onMessage:nop,onMessageExternal:{addListener:fn=>external=fn}},
-    action:{onClicked:nop},storage:{session,onChanged:nop},i18n:{getUILanguage:()=>'en'},
+    runtime:{getURL:v=>v,getManifest:()=>({version:'0.5.1'}),onMessage:nop,onMessageExternal:{addListener:fn=>external=fn}},
+    action:{onClicked:nop},storage:{session,local:{get:async()=>({readerOrigin})},onChanged:nop},i18n:{getUILanguage:()=>'en'},
     permissions:{contains:async()=>granted,onRemoved:nop},
     alarms:{create:()=>{},onAlarm:{addListener:fn=>alarm=fn}}
   }
@@ -64,7 +64,14 @@ test('session scope, LAN preference, DAV fallback, race checks and idle deadline
   data.readerAccess=false
   assert.equal((await call('listPhoneBooks')).ok,false)
   data.readerAccess=true
-  assert.deepEqual((await call('getStatus')).data,{version:1,dav:true,phone:true,writable:false})
+  assert.deepEqual((await call('getStatus')).data,{version:1,extensionVersion:'0.5.1',dav:true,phone:true,writable:false})
+  const other='http://localhost:5173'
+  const otherCall=()=>new Promise(resolve=>external({action:'getStatus',v:1},{url:other+'/shelf',origin:other,frameId:0},resolve))
+  assert.equal((await otherCall()).ok,false)
+  readerOrigin=other
+  assert.equal((await otherCall()).ok,true)
+  assert.equal((await call('listPhoneBooks')).ok,false)
+  readerOrigin=page
   assert.equal(data.until,until)
   for(const action of ['testWrite','probe','lookup','previewPosition','fetch']) assert.equal((await call(action)).ok,false)
   assert.equal((await call('listPhoneBooks',{url:'x'})).ok,false)
@@ -140,7 +147,7 @@ test('compatibility applies to all books, including new files, without ignoring 
   const nop={addListener:()=>{}}
   globalThis.chrome={
     runtime:{getURL:v=>v,onMessage:nop,onMessageExternal:{addListener:fn=>handler=fn}},
-    action:{onClicked:nop},storage:{session:{
+    action:{onClicked:nop},storage:{local:{get:async()=>({})},session:{
       get:async keys=>structuredClone(Object.fromEntries([keys].flat().map(k=>[k,data[k]]))),
       set:async changes=>Object.assign(data,changes),clear:async()=>{}
     },onChanged:nop},i18n:{getUILanguage:()=>'zh-CN'},

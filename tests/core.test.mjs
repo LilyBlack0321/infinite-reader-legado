@@ -121,6 +121,14 @@ test('encrypted settings, fresh nonces, incorrect passphrase and damaged records
 test('exact browser origin and top-level path',()=>{
   const sender = {url:page+'/shelf',origin:page,frameId:0}
   assert.ok(trusted(sender))
+  const local='http://localhost:5173'
+  for(const origin of [page,local]) {
+    for(const path of ['/shelf?lang=en','/book/bk_txt_123/']) assert.ok(trusted({...sender,origin,url:origin+path}))
+    for(const path of ['/','/book/bk_epub_123','/shelf/other']) assert.ok(!trusted({...sender,origin,url:origin+path}))
+  }
+  assert.ok(!trusted({...sender,origin:local}))
+  for(const origin of ['http://localhost:5174','http://localhost.example.org:5173','http://127.0.0.2:5173','https://localhost:5173'])
+    assert.ok(!trusted({...sender,origin,url:origin+'/shelf'}))
   for (const overrides of [{frameId:1},{url:page+'/x'},{origin:page+':1'},{url:page+'.example.org/'},{id:'abc'},{url:page+'/?prompt=1'},{origin:undefined}]) {
     assert.ok(!trusted({...sender,...overrides}))
   }

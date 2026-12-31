@@ -13,7 +13,9 @@
 3. 单击扩展图标。在可信局域网中填写手机 Web 服务地址，或配置 HTTPS WebDAV 服务器和子文件夹。扩展会追加 `bookProgress/`。不需要同步手机书架时可以仅启用 WebDAV。
 4. 手机验证默认先发一次无凭据的书架请求，识别不了时请手动选择。WebDAV 使用独立应用密码。
 5. 选择保存方式，点击授权并确认所申请的主机。个人电脑可选“记住此设备”。如果已经连接或用口令解锁，点击“记住当前连接”即可切换，无需重填账号和应用密码。
-6. 在可信的本地书架 `http://127.0.0.1:5173/shelf` 打开“扩展”，开启“联动阅读 3.0”，填入设置页显示的扩展 ID。
+6. 在“连接本地阅读器”中选中你平时使用的书架地址，点击“复制 ID”。回到书架，在“扩展 → 联动阅读 3.0”中粘贴并检查连接。首次配对后可沿用该 ID。
+
+扩展只允许选中的本地书架访问。默认地址为 `http://127.0.0.1:5173/shelf`。使用 `http://localhost:5173/shelf` 的读者请在扩展内选择对应地址。两个地址分别保存书籍和进度，切换授权不会搬迁数据。切换后需要重新读取手机书架。
 
 ## 保存方式
 
@@ -56,6 +58,6 @@ Download the compiled ZIP from [Releases](https://github.com/LilyBlack0321/infin
 
 On a private computer, choose **Remember this device** or click **Remember current connection** after connecting or unlocking. This replaces passphrase protection. A non-exportable AES-GCM key in the extension's IndexedDB opens the encrypted settings on first use after restart. Anyone with access to this browser profile can sync. Idle locking is disabled for this mode. **Lock now** pauses automatic access until you click **Resume connection**, even across restarts. **Forget and delete local settings** removes the local connection and key without changing remote data.
 
-Connect or unlock only when a trusted local reader owns `http://127.0.0.1:5173`. Enable **Extensions → Link Legado** on the local shelf and enter the extension ID. Shelf reads, progress writes and WebDAV compatibility writes are enabled by default for new connections. Turn off writes for read-only access. Remembered devices retain these preferences on reconnect. Locking ends the session. Imported books remain in browser storage. LAN HTTP is unencrypted.
+Select your trusted shelf address in the extension, either `http://127.0.0.1:5173` (default) or `http://localhost:5173`. Only one can connect at a time. Each has its own local library. Switching access does not move books. Click **Copy ID**, enable **Extensions → Link Legado** on that shelf, paste the ID and check the connection. Shelf reads, progress writes and WebDAV compatibility writes are enabled by default for new connections. Turn off writes for read-only access. Remembered devices retain these preferences on reconnect. Locking ends the session. Imported books remain in browser storage. LAN HTTP is unencrypted.
 
 Compatibility mode compares reading positions before and after a plain PUT without checking file modification dates, existence or version. A timestamp change alone does not block WebDAV progress. Simultaneous edits may still be overwritten and a deleted file can be recreated. Avoid concurrent writes. If compatibility mode is disabled, updates to existing files require a strong ETag.

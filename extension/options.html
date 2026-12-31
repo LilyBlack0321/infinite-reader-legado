@@ -23,8 +23,7 @@
   </section>
   <section id="active" class="row split panel tint" hidden>
     <div><h2 id="summary">连接已启用</h2><p id="scope"></p></div>
-    <div class="row"><button id="change" class="plain">重新配置</button>
-      <a class="button" target="_blank" rel="noreferrer" id="open" hidden>打开本地书架 ↗</a></div>
+    <button id="change" class="plain">重新配置</button>
   </section>
   <section id="upgrade" class="panel stack" hidden>
     <h2>记住此设备</h2>
@@ -34,9 +33,19 @@
   </section>
   <section id="bridge" class="panel stack" hidden>
     <h2>连接本地阅读器</h2>
-    <p>在本地书架的「扩展」中开启「联动阅读 3.0」，填入下方扩展 ID。仅授权可信的本地阅读器占用此端口。</p>
-    <code>http://127.0.0.1:5173/shelf</code>
-    <label>扩展 ID<input id="extensionId" readonly></label>
+    <p>选择你平时使用的本地书架，复制扩展 ID，在书架的「扩展 → 联动阅读 3.0」中配对。</p>
+    <div class="row pair">
+      <label>允许连接的书架<select id="readerOrigin">
+        <option value="http://127.0.0.1:5173">http://127.0.0.1:5173/shelf</option>
+        <option value="http://localhost:5173">http://localhost:5173/shelf</option>
+      </select></label>
+      <a class="button plain" target="_blank" rel="noreferrer" id="open" hidden>打开本地书架 ↗</a>
+    </div>
+    <small>仅允许选中的地址。两个地址的书籍和进度分开保存，切换不会迁移书架。请确认此端口由可信的阅读器使用。</small>
+    <div class="row pair">
+      <label>扩展 ID<input id="extensionId" readonly spellcheck="false"></label>
+      <button id="copyId" aria-live="polite">复制 ID</button>
+    </div>
     <label class="row"><input type="checkbox" id="readerAccess">允许本地书架读取手机 TXT 和阅读进度</label>
     <label class="row"><input type="checkbox" id="writable" disabled>允许本地书架写回手机和网盘进度</label>
     <div class="notice" id="compatibilityBox" hidden>
@@ -119,6 +128,6 @@
       <button id="forget" disabled class="plain small">删除本机配置</button>
     </details>
   </section>
-  <footer>Infinite Reader · 0.5.0　/　仅在扩展设置页输入授权信息。</footer>
+  <footer>Infinite Reader · <span id="version"></span>　/　<span>仅在扩展设置页输入授权信息。</span></footer>
 </main>
 </body></html>

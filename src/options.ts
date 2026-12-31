@@ -1,7 +1,7 @@
-import {check,Problem,safeError,permission,phoneOrigin,davLocation,davFields} from './model.js'
+import {check,Problem,safeError,permission,phoneOrigin,davLocation,davFields,readerOrigin} from './model.js'
 import {normalize,detectPhoneAuth,type Settings,type PhoneAuth} from './transport.js'
 import {protect,restore,validPhrase,deviceId,rememberDevice,restoreDevice,forgetDevice} from './vault.js'
-import {accessFor,activate,defaults,hosts,pauseDevice,permitted,preferences,saved,type State} from './connection.js'
+import {accessFor,activate,defaults,hosts,pauseDevice,permitted,preferences,saved,selectedReader,type State} from './connection.js'
 
 import {translate as t,localizePage} from './language.js'
 localizePage()
@@ -20,8 +20,20 @@ const exclusive=<T>(run:()=>Promise<T>)=>navigator.locks.request('ir-connections
   try { return await run() } finally { writing=false }
 })
 const open=document.getElementById('open') as HTMLAnchorElement
-open.href='http://127.0.0.1:5173/shelf'
+show('version',chrome.runtime.getManifest().version)
 field('extensionId').value=chrome.runtime.id
+let copyTimer=0
+button('copyId').onclick=async()=>{
+  clearTimeout(copyTimer)
+  try {
+    await navigator.clipboard.writeText(chrome.runtime.id)
+    show('copyId',t('已复制'))
+  } catch {
+    field('extensionId').select()
+    show('copyId',t('请手动复制'))
+  }
+  copyTimer=window.setTimeout(()=>show('copyId',t('复制 ID')),2200)
+}
 let generation=''
 let known:unknown
 let busy=false
@@ -133,7 +145,7 @@ async function message(action:string,extra={}) {
 }
 async function refresh() {
   const order=++revision
-  const [state,raw,grants]=await Promise.all([message('getStatus').catch(()=>null),saved(),chrome.permissions.getAll()])
+  const [state,raw,grants,origin]=await Promise.all([message('getStatus').catch(()=>null),saved(),chrome.permissions.getAll(),selectedReader()])
   if(order!==revision) return
   known=raw
   activePath=undefined
@@ -162,6 +174,8 @@ async function refresh() {
   visible('reset',!!state || !!grants.origins?.length)
   visible('davTools',!!state?.dav && !editing)
   open.hidden=!state
+  field('readerOrigin').value=origin
+  open.href=origin+'/shelf'
   visible('bridge',!!state && !editing)
   field('readerAccess').checked=!!state?.readerAccess
   field('writable').disabled=!state?.readerAccess
@@ -353,7 +367,7 @@ async function disconnect(mode:'lock'|'revoke'|'forget') {
       if(mode==='forget') {
         check(original!==undefined && original===await saved(),t('已保存的配置有变化，未删除。'))
         if(deviceId(original)) await forgetDevice()
-        await storage.local.remove(['vault','automatic'])
+        await storage.local.remove(['vault','automatic','readerOrigin'])
       }
       if(mode==='revoke') {
         const {origins}=await chrome.permissions.getAll()
@@ -375,6 +389,20 @@ button('read').onclick=()=>void run(async()=>{
     if(turn===cycle) show('result',t('已读取')+' · '+p.name+' · '+(p.durChapterTitle||t('目录第 ')+(p.durChapterIndex+1)+t(' 项'))+
       t('　章节索引 ')+p.durChapterIndex+t('　章内位置 ')+p.durChapterPos)
   } catch(e) { if(turn===cycle) show('result',t(safeError(e)),true) }
+})
+field('readerOrigin').onchange=()=>void run(async()=>{
+  const expected=generation
+  const origin=readerOrigin(field('readerOrigin').value)
+  field('readerOrigin').disabled=true
+  try {
+    await exclusive(async()=>{
+      const {cfg,access}=await currentSession(expected)
+      // A different shelf must not inherit a pending request or book list.
+      await activate(normalize(cfg),cfg.fromVault,cfg.device,access)
+      await storage.local.set({readerOrigin:origin})
+    })
+    notice(t('已切换允许连接的书架，请在相应书架上检查连接。'))
+  } finally { field('readerOrigin').disabled=false; await refresh() }
 })
 const grants=['readerAccess','writable','davCompatibility']
 for(const id of grants) field(id).onchange=()=>void run(async()=>{
@@ -402,7 +430,7 @@ for(const id of grants) field(id).onchange=()=>void run(async()=>{
 storage.onChanged.addListener((changes,area)=>{
   if(writing) return
   if(!(area==='session' && changes.connection || area==='local' && changes.vault)) {
-    if(area==='session' && (changes.readerAccess || changes.writable || changes.davCompatibility)) void refresh()
+    if(area==='local' && changes.readerOrigin || area==='session' && (changes.readerAccess || changes.writable || changes.davCompatibility)) void refresh()
     return
   }
   ++cycle
