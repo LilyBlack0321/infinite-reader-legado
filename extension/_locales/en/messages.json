@@ -1,0 +1,11 @@
+{
+  "name": {
+    "message": "Infinite Reader · Legado"
+  },
+  "description": {
+    "message": "Import local TXT books from Legado and sync reading progress over LAN or WebDAV."
+  },
+  "settings": {
+    "message": "Open connection settings"
+  }
+}

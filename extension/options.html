@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>阅读 3.0 联动 · Infinite Reader</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="lib/options.js"></script>
+</head>
+<body>
+<header><div class="brand"><span class="seal" aria-hidden="true">阅</span> Infinite Reader <span class="muted">/</span> 阅读 3.0</div>
+  <div class="row"><span class="badge" id="status">正在检查</span><button hidden id="lock" class="plain small">立即锁定</button></div></header>
+<main class="settings">
+  <p class="eyebrow">LEGADO　 /　 CONNECTIONS</p>
+  <h1>连接设置</h1>
+  <p class="lead">本地书架默认可读取手机 TXT 和读写进度。锁定后断开访问。</p>
+  <div class="notice" id="notice" role="status">正在读取扩展状态…</div>
+  <section id="locked" class="panel stack" hidden>
+    <h2 id="lockTitle">解锁已保存的连接</h2>
+    <p id="lockHint">输入之前设置的本地口令。解锁本身不会访问手机或网盘。</p>
+    <label id="phraseRow">本地口令<input id="phrase" type="password" maxlength="256" autocomplete="off"></label>
+    <div class="row"><button id="unlock">解锁连接</button><button hidden id="grant" class="plain">重新授予主机权限</button>
+      </div>
+  </section>
+  <section id="active" class="row split panel tint" hidden>
+    <div><h2 id="summary">连接已启用</h2><p id="scope"></p></div>
+    <div class="row"><button id="change" class="plain">重新配置</button>
+      <a class="button" target="_blank" rel="noreferrer" id="open" hidden>打开本地书架 ↗</a></div>
+  </section>
+  <section id="upgrade" class="panel stack" hidden>
+    <h2>记住此设备</h2>
+    <p id="deviceHint">在本机加密保存，重启浏览器后自动连接。无需口令，也不会空闲锁定。使用此浏览器配置的人都能同步，请仅在个人电脑上开启。</p>
+    <label id="upgradeReplaceRow" class="row" hidden><input type="checkbox" id="upgradeReplace">用当前连接替换之前保存的配置</label>
+    <div><button id="keep" class="plain">记住当前连接</button></div>
+  </section>
+  <section id="bridge" class="panel stack" hidden>
+    <h2>连接本地阅读器</h2>
+    <p>在本地书架的「扩展」中开启「联动阅读 3.0」，填入下方扩展 ID。仅授权可信的本地阅读器占用此端口。</p>
+    <code>http://127.0.0.1:5173/shelf</code>
+    <label>扩展 ID<input id="extensionId" readonly></label>
+    <label class="row"><input type="checkbox" id="readerAccess">允许本地书架读取手机 TXT 和阅读进度</label>
+    <label class="row"><input type="checkbox" id="writable" disabled>允许本地书架写回手机和网盘进度</label>
+    <div class="notice" id="compatibilityBox" hidden>
+      <label class="row"><input type="checkbox" id="davCompatibility" aria-describedby="compatibilityHint" disabled>WebDAV 兼容写回</label>
+      <small id="compatibilityHint">默认仅核对进度内容，不检查文件修改时间或是否存在。请避免多端同时写入。关闭后，更新已有进度需要强 ETag。</small>
+    </div>
+    <small id="expiry"></small>
+  </section>
+  <section id="davTools" class="panel stack" hidden>
+    <h2>查询网盘进度</h2>
+    <p class="target" id="target"></p>
+    <p id="lookupHint">按手机上的原始书名和作者只读查询，无需开启手机。</p>
+    <div class="row fields">
+      <label>书名<input id="name" autocomplete="off"></label>
+      <label>作者<input id="author" autocomplete="off" placeholder="无作者可留空"></label>
+      <button id="read" class="plain">读取进度</button>
+    </div>
+    <div class="notice" id="result" role="status">尚未读取。</div>
+  </section>
+  <div id="setup" class="stack" hidden>
+  <div class="columns">
+    <section class="panel stack">
+      <h2><label class="row"><input type="checkbox" id="usePhone">手机 Web 服务</label></h2>
+      <p>在手机开启 Web 服务，填写同一局域网内的地址和端口。</p>
+      <fieldset disabled id="phoneFields">
+        <label>服务地址<input id="phone" type="text" placeholder="192.168.1.20:1122" autocomplete="off" spellcheck="false"></label>
+        <div class="row method">
+          <label>验证方式<select id="method"><option value="auto">自动识别</option><option value="none">无需验证</option><option value="legado">X-Legado-Token</option><option value="bearer">Bearer</option></select></label>
+          <button class="plain" id="detect">立即检测</button>
+        </div>
+        <small id="phoneHint" role="status">启用时先匿名读取书架，根据手机响应识别验证方式。</small>
+        <label id="accessLabel" hidden>访问令牌<input id="access" type="password" autocomplete="off" maxlength="1024"></label>
+      </fieldset>
+      <small>仅在可信局域网使用 HTTP。手机书架仅显示本地 TXT。</small>
+    </section>
+    <section class="panel stack">
+      <h2><label class="row"><input type="checkbox" id="useDav">WebDAV</label></h2>
+      <p>与阅读 3.0 的 WebDAV 设置保持一致。扩展会自动追加 bookProgress 文件夹。</p>
+      <fieldset disabled id="davFields">
+        <label>服务器地址<input id="server" type="url" value="https://dav.jianguoyun.com/dav/" placeholder="https://dav.jianguoyun.com/dav/" autocomplete="off" spellcheck="false" maxlength="2048"></label>
+        <label>子文件夹<input id="folder" value="legado" placeholder="可留空，或填写多级子文件夹" autocomplete="off" maxlength="2048"></label>
+        <small id="pathHint" role="status"></small>
+        <div class="columns">
+          <label>账号<input id="user" autocomplete="off" maxlength="512"></label>
+          <label>应用密码<input id="pass" type="password" autocomplete="off" maxlength="1024"></label>
+        </div>
+      </fieldset>
+      <small>请使用网盘单独生成的应用密码。不要填写账号登录密码。</small>
+    </section>
+  </div>
+    <section class="panel stack">
+      <fieldset id="modes" aria-describedby="how">
+        <legend>保存方式</legend>
+        <div class="choices">
+          <label><input type="radio" name="mode" id="temporary" checked>仅本次会话</label>
+          <label><input type="radio" name="mode" id="remember">用本地口令加密保存</label>
+          <label><input type="radio" name="mode" id="device">记住此设备</label>
+        </div>
+      </fieldset>
+      <p id="how">默认仅在扩展会话中保留。锁定或完全退出浏览器后需要重新填写连接。</p>
+      <label id="idleRow">无联动操作后自动锁定
+        <select id="minutes"><option value="5">5 分钟</option><option selected value="15">15 分钟</option><option value="30">30 分钟</option><option value="60">60 分钟</option></select>
+      </label>
+      <div id="protect" class="stack" hidden>
+        <div class="columns">
+          <label>设置本地口令<input type="password" id="newPhrase" autocomplete="new-password" maxlength="256" placeholder="至少 12 个字符"></label>
+          <label>确认口令<input type="password" id="repeat" autocomplete="new-password" maxlength="256" placeholder="再输入一次"></label>
+        </div>
+      </div>
+      <label class="row" id="replaceRow" hidden><input type="checkbox" id="replace">使用此次配置替换已保存的连接，包括未勾选的服务</label>
+    </section>
+    <div class="row split"><div class="row"><button id="save">授权并启用所选服务</button><button class="plain" id="cancel" hidden>取消</button></div>
+      </div>
+  </div>
+  <section class="row split" id="manage" hidden>
+    <button id="reset" class="plain small">断开并撤销权限</button>
+    <details id="remove" hidden><summary>取消记住并删除本机配置</summary>
+      <p>删除已保存的连接和设备密钥，并断开当前连接。手机和网盘数据不受影响。</p>
+      <label class="row"><input type="checkbox" id="confirmRemove">我了解需要重新配置连接</label>
+      <button id="forget" disabled class="plain small">删除本机配置</button>
+    </details>
+  </section>
+  <footer>Infinite Reader · 0.5.0　/　仅在扩展设置页输入授权信息。</footer>
+</main>
+</body></html>

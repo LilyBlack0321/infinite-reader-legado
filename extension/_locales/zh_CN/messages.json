@@ -1,0 +1,11 @@
+{
+  "name": {
+    "message": "Infinite Reader · 阅读 3.0 联动"
+  },
+  "description": {
+    "message": "导入阅读 3.0 的本地 TXT，通过局域网或 WebDAV 同步阅读进度。"
+  },
+  "settings": {
+    "message": "打开联动设置"
+  }
+}

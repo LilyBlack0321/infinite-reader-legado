@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target":"ES2022", "module":"ESNext", "moduleResolution":"Bundler",
+    "lib":["ES2022","DOM","DOM.Iterable"], "strict":true, "types":[],
+    "noEmitOnError":true, "noUnusedLocals":true, "noUnusedParameters":true,
+    "rootDir":"src", "outDir":"extension/lib"
+  },
+  "include":["src/*.ts"]
+}
