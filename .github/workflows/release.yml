@@ -16,6 +16,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      archive_sha256: ${{ steps.verify.outputs.archive_sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,18 +30,20 @@ jobs:
       - run: npm test
       - run: node scripts/package.mjs
       - name: Check release version and archive
+        id: verify
         run: |
           version=$(node -p "require('./package.json').version")
           test "$(head -n 1 RELEASE.md)" = "# v$version"
           cd dist
           sha256sum --check "infinite-reader-legado-$version.zip.sha256"
+          digest=$(sha256sum "infinite-reader-legado-$version.zip" | cut -d ' ' -f 1)
+          echo "archive_sha256=$digest" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: extension
           path: |
             RELEASE.md
             dist/infinite-reader-legado-*.zip
-            dist/infinite-reader-legado-*.zip.sha256
           if-no-files-found: error
           retention-days: 1
 
@@ -53,7 +57,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: extension
-      - name: Publish after verifying both attachments
+      - name: Publish the verified extension ZIP
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
@@ -67,8 +71,8 @@ jobs:
             const tag = 'v' + version
             const file = 'infinite-reader-legado-' + version + '.zip'
             const archive = fs.readFileSync('dist/' + file)
-            const checksum = fs.readFileSync('dist/' + file + '.sha256')
-            if (checksum.toString() !== hash(archive) + '  ' + file + '\n') throw new Error('Checksum mismatch')
+            const digest = hash(archive)
+            if (digest !== '${{ needs.build.outputs.archive_sha256 }}') throw new Error('Checksum mismatch')
 
             const repo = context.repo
             try {
@@ -82,11 +86,9 @@ jobs:
               name: 'Infinite Reader · 阅读 3.0 联动 ' + tag, body, draft: true
             })
             const release = { ...repo, release_id: draft.id }
-            for (const [name, data] of [[file, archive], [file + '.sha256', checksum]]) {
-              const { data: asset } = await github.rest.repos.uploadReleaseAsset({ ...release, name, data })
-              if (asset.state !== 'uploaded' || asset.size !== data.length || asset.digest !== 'sha256:' + hash(data)) {
-                throw new Error('Upload verification failed for ' + name)
-              }
+            const { data: asset } = await github.rest.repos.uploadReleaseAsset({ ...release, name: file, data: archive })
+            if (asset.state !== 'uploaded' || asset.size !== archive.length || asset.digest !== 'sha256:' + digest) {
+              throw new Error('Upload verification failed for ' + file)
             }
             const { data: published } = await github.rest.repos.updateRelease({
               ...release, draft: false, make_latest: 'true'
